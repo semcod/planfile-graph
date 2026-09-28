@@ -1,0 +1,25 @@
+[package]
+name = "planfile-graph"
+version = "0.1.0"
+edition = "2021"
+authors = ["Tom Sapletta <tom@sapletta.com>"]
+description = "High-performance Directed Acyclic Graph (DAG) operations, cycle detection, topological sort and tree roll-up for planfile"
+license = "Apache-2.0"
+
+[lib]
+name = "planfile_graph_rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = "0.22", features = ["abi3-py310", "extension-module"] }
+petgraph = { version = "0.6", default-features = false, features = ["graphmap"] }
+ahash = "0.8"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "abort"
