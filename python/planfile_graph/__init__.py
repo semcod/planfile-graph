@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
+from .batch import analyze_graph
 
 try:
     from .planfile_graph_rs import (
@@ -306,6 +307,7 @@ def clean_ghost_dependencies(
 
 
 __all__ = [
+    "analyze_graph",
     "validate_dag",
     "topological_sort",
     "execution_layers",
