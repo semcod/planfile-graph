@@ -5,6 +5,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 
 mod dag;
+mod batch;
 mod ticket_graph;
 mod tree;
 
@@ -20,6 +21,18 @@ use ticket_graph::TicketGraph;
 use tree::{
     build_tree_ondemand, clean_ghost_deps, tree_progress_ondemand,
 };
+
+#[pyfunction]
+#[pyo3(signature = (edges, all_nodes=None, prerequisite_first=true, max_reachability_bytes=67108864))]
+fn analyze_graph(
+    py: Python<'_>, edges: Vec<(String, String)>, all_nodes: Option<Vec<String>>,
+    prerequisite_first: bool, max_reachability_bytes: usize,
+) -> PyResult<(Vec<Vec<String>>, HashMap<String, usize>, String)> {
+    let result = py.allow_threads(move || batch::analyze(
+        edges, all_nodes, prerequisite_first, max_reachability_bytes,
+    )).map_err(PyValueError::new_err)?;
+    Ok((result.layers, result.counts, result.strategy.to_owned()))
+}
 
 #[pyfunction]
 #[pyo3(signature = (edges, all_nodes=None, prerequisite_first=true))]
@@ -236,6 +249,7 @@ fn clean_ghost_dependencies<'py>(
 
 #[pymodule]
 fn planfile_graph_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(analyze_graph, m)?)?;
     m.add_function(wrap_pyfunction!(validate_dag, m)?)?;
     m.add_function(wrap_pyfunction!(topological_sort, m)?)?;
     m.add_function(wrap_pyfunction!(execution_layers, m)?)?;
