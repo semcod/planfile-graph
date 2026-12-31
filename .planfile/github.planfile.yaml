@@ -1,3 +1,5 @@
 integrations:
   github:
     repo: semcod/planfile-graph
+    sync:
+      enqueue_on_done: true
