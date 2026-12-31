@@ -30,3 +30,8 @@ order = topological_sort(edges)
 layers = execution_layers(edges)
 # [['T3'], ['T2'], ['T1']]
 ```
+
+## Documentation
+
+- [Documentation Index](docs/README.md)
+- [Error Catalog](errors/README.md)
